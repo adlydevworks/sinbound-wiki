@@ -1,44 +1,67 @@
 @extends('layouts.wiki')
-@section('title', 'Sinbound Lore Wiki')
+@section('title', 'SINBOUND WIKI — Sin Residue And Hidden Truths')
 
-@section('content')
-<div class="p-4 p-md-5 mb-4 rounded-3 wiki-card">
-    <span class="badge text-bg-danger mb-2">OFFICIAL LORE (WIP)</span>
-    <h1 class="display-6 fw-bold">SINBOUND Lore Archive</h1>
-    <p class="text-secondary mb-3">Ensiklopedia karakter, Demon, kontrak, lokasi segel Heian, dan relasi antar-tokoh.</p>
-    <a href="{{ route('wiki.index') }}" class="btn btn-danger">Jelajahi Ensiklopedia</a>
-    <a href="{{ route('wiki.timeline') }}" class="btn btn-outline-secondary ms-2">Lihat Timeline</a>
-</div>
+@section('fullbleed')
+<section class="position-relative overflow-hidden" style="min-height: 76vh; background: #0b0d10;">
+    <img src="{{ asset('images/sinbound-hero.jpg') }}"
+         alt="SINBOUND Investigation Desk"
+         class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover opacity-75">
+    <div class="position-absolute top-0 start-0 w-100 h-100"
+         style="background: linear-gradient(90deg, rgba(10,12,15,.94) 0%, rgba(10,12,15,.72) 52%, rgba(10,12,15,.25) 100%);"></div>
 
-<h2 class="h5 mb-3">Kategori</h2>
-<div class="row g-3 mb-4">
-    @foreach($categories as $cat)
-        <div class="col-md-3">
-            <a href="{{ route('wiki.index', ['category' => $cat->slug]) }}" class="text-decoration-none">
-                <div class="card wiki-card h-100">
-                    <div class="card-body">
-                        <div class="fw-semibold">{{ $cat->name }}</div>
-                        <small class="text-secondary">{{ $cat->entries_count }} entri</small>
-                    </div>
-                </div>
-            </a>
-        </div>
-    @endforeach
-</div>
-
-<h2 class="h5 mb-3">Entri Unggulan</h2>
-<div class="row g-3">
-    @foreach($featured as $entry)
-        <div class="col-md-4">
-            <div class="card wiki-card h-100">
-                <div class="card-body">
-                    <span class="badge text-bg-secondary mb-2">{{ $entry->category->name }}</span>
-                    <span class="badge text-bg-warning text-dark mb-2">{{ $entry->status_badge }}</span>
-                    <h3 class="h6"><a href="{{ route('wiki.show', $entry->slug) }}" class="text-decoration-none text-light">{{ $entry->title }}</a></h3>
-                    <p class="small text-secondary mb-0">{{ $entry->summary }}</p>
-                </div>
+    <div class="container position-relative py-5 d-flex flex-column justify-content-center" style="min-height: 76vh;">
+        <div class="col-lg-6">
+            <h1 class="display-3 fw-bold lh-1 mb-3">
+                Sin Residue<br>And Hidden Truths
+            </h1>
+            <p class="text-light-emphasis fs-6 mb-4" style="max-width: 46ch;">
+                The comprehensive player-maintained wiki database for SINBOUND, the psychological horror murder investigation game.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a href="{{ route('wiki.index') }}" class="btn btn-light text-dark fw-semibold px-4 py-2 rounded-1">
+                    Explore Lore
+                </a>
+                <a href="{{ route('wiki.index', ['category' => 'characters']) }}" class="btn btn-outline-light px-4 py-2 rounded-1">
+                    Character Database
+                </a>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="rounded-circle bg-light d-inline-block" style="width:8px;height:8px;"></span>
+                <span class="rounded-circle bg-secondary d-inline-block" style="width:8px;height:8px;"></span>
+                <span class="rounded-circle bg-secondary d-inline-block" style="width:8px;height:8px;"></span>
+                <span class="rounded-circle bg-secondary d-inline-block" style="width:8px;height:8px;"></span>
             </div>
         </div>
-    @endforeach
-</div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Featured Entries</h2>
+        <a href="{{ route('wiki.index') }}" class="small text-decoration-none text-secondary">Lihat semua →</a>
+    </div>
+    <div class="row g-3 mb-5">
+        @foreach($featured as $entry)
+            <div class="col-md-4">
+                <a href="{{ route('wiki.show', $entry->slug) }}" class="text-decoration-none">
+                    <div class="card sb-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge text-bg-dark border">{{ $entry->category->name }}</span>
+                                <span class="badge text-bg-warning text-dark">{{ $entry->status_badge }}</span>
+                            </div>
+                            <h3 class="h6 text-light fw-semibold">{{ $entry->title }}</h3>
+                            <p class="small text-secondary mb-0">{{ $entry->summary }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="border-top border-secondary-subtle pt-4 text-center">
+        <h2 class="h4 fw-bold mb-2">Our Contact</h2>
+        <p class="small text-secondary mb-0">SINBOUND Lore Wiki • Archive &amp; Admin managed via Laravel</p>
+    </div>
+</section>
 @endsection
