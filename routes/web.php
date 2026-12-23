@@ -3,7 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WikiController;
-
+use App\Http\Controllers\LoreAdminController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -22,5 +22,18 @@ Route::get('/', [WikiController::class, 'home'])->name('wiki.home');
 Route::get('/wiki', [WikiController::class, 'index'])->name('wiki.index');
 Route::get('/wiki/{slug}', [WikiController::class, 'show'])->name('wiki.show');
 Route::get('/timeline', [WikiController::class, 'timeline'])->name('wiki.timeline');
+
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('entries', LoreAdminController::class)->except(['show']);
+        Route::post('entries/{entry}/relations', [LoreAdminController::class, 'storeRelation'])
+            ->name('entries.relations.store');
+        Route::delete('relations/{relation}', [LoreAdminController::class, 'destroyRelation'])
+            ->name('relations.destroy');
+    });
+
 
 require __DIR__.'/auth.php';
