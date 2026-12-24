@@ -34,6 +34,7 @@ Route::middleware(['auth', 'admin'])
         Route::delete('relations/{relation}', [LoreAdminController::class, 'destroyRelation'])
             ->name('relations.destroy');
     });
-
+Route::get('/wiki/search-json', [WikiController::class, 'searchJson'])->name('wiki.search.json');
+Route::get('/wiki/pulse', [WikiController::class, 'latestPulse'])->name('wiki.pulse');
 
 require __DIR__.'/auth.php';

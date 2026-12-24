@@ -7,6 +7,27 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
+        .pagination .page-link {
+    background-color: var(--sb-surface);
+    border-color: var(--sb-border);
+    color: #cbd5e1;
+}
+.pagination .page-link:hover {
+    background-color: #1e242e;
+    border-color: #3a4658;
+    color: #fff;
+}
+.pagination .page-item.active .page-link {
+    background-color: #f8f9fa;
+    border-color: #f8f9fa;
+    color: #0c0e11;
+    font-weight: 600;
+}
+.pagination .page-item.disabled .page-link {
+    background-color: #0f1217;
+    border-color: #1c222b;
+    color: #64748b;
+}
         :root {
             --sb-bg: #0c0e11;
             --sb-surface: #14181f;
@@ -21,6 +42,15 @@
             height: 2px; background: #fff;
         }
         .sb-card { background: var(--sb-surface); border: 1px solid var(--sb-border); }
+
+        /* Cegah SVG pagination / ikon melar raksasa */
+        svg { max-width: 100%; height: auto; }
+        .pagination svg,
+        main svg,
+        .sb-card svg {
+            width: 1rem;
+            height: 1rem;
+        }
     </style>
 </head>
 <body>
@@ -77,6 +107,22 @@
     </div>
 </div>
 
+<div id="sbUpdateBanner" class="alert alert-warning rounded-0 mb-0 py-2 d-none" role="alert">
+    <div class="container d-flex justify-content-between align-items-center gap-2">
+        <span class="small text-dark fw-semibold">Data lore baru saja di-update dari admin.</span>
+        <button type="button" class="btn btn-sm btn-dark" onclick="window.location.reload()">Muat ulang</button>
+    </div>
+</div>
+
+@if(session('status'))
+    <div class="container pt-3">
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            {{ session('status') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+@endif
+
 @hasSection('fullbleed')
     @yield('fullbleed')
 @else
@@ -86,5 +132,33 @@
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(() => {
+    const banner = document.getElementById('sbUpdateBanner');
+    const pulseUrl = "{{ route('wiki.pulse') }}";
+    let baseline = null;
+
+    const checkPulse = async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(pulseUrl, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const { latest_updated_at } = await res.json();
+            if (!latest_updated_at) return;
+
+            if (baseline === null) {
+                baseline = latest_updated_at;
+                return;
+            }
+            if (latest_updated_at !== baseline && banner) {
+                banner.classList.remove('d-none');
+            }
+        } catch (_) {}
+    };
+
+    checkPulse();
+    setInterval(checkPulse, 15000);
+})();
+</script>
 </body>
 </html>
