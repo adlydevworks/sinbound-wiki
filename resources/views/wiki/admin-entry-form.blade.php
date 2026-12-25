@@ -17,7 +17,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $entry->exists ? route('admin.entries.update', $entry) : route('admin.entries.store') }}" class="card wiki-card p-4 mb-4">
+<form method="POST" action="{{ $entry->exists ? route('admin.entries.update', $entry) : route('admin.entries.store') }}" class="card sb-card p-4 mb-4">
     @csrf
     @if($entry->exists) @method('PUT') @endif
 
@@ -48,7 +48,7 @@
         </div>
         <div class="col-md-6">
             <label class="form-label">Aliases (pisah koma)</label>
-            <input type="text" name="aliases_text" class="form-control" value="{{ old('aliases_text', implode(', ', $entry->aliases ?? [])) }}">
+            <input type="text" name="aliases_text" class="form-control" value="{{ old('aliases_text', is_array($entry->aliases ?? null) ? implode(', ', $entry->aliases) : ($entry->aliases ?? '')) }}">
         </div>
         <div class="col-12">
             <label class="form-label">Summary</label>
@@ -72,23 +72,24 @@
 </form>
 
 @if($entry->exists)
-    <div class="card wiki-card p-4">
+    <div class="card sb-card p-4">
         <h2 class="h6 fw-bold mb-3">Relasi Keluar dari {{ $entry->title }}</h2>
         <form method="POST" action="{{ route('admin.entries.relations.store', $entry) }}" class="row g-2 mb-3">
             @csrf
             <div class="col-md-4">
                 <select name="target_entry_id" class="form-select" required>
                     <option value="">Pilih entri tujuan...</option>
-                    @foreach($allEntries as $target)
-                        <option value="{{ $target->id }}">{{ $target->title }}</option>
+                    @foreach(($allEntries ?? collect()) as $target)
+                        @continue($target->id === $entry->id)
+                        <option value="{{ $target->id }}" @selected(old('target_entry_id') == $target->id)>{{ $target->title }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-3">
-                <input type="text" name="relation_type" class="form-control" placeholder="Contoh: Contracted With" required>
+                <input type="text" name="relation_type" class="form-control" value="{{ old('relation_type') }}" placeholder="Contoh: Contracted With" required>
             </div>
             <div class="col-md-3">
-                <input type="text" name="notes" class="form-control" placeholder="Catatan singkat (opsional)">
+                <input type="text" name="notes" class="form-control" value="{{ old('notes') }}" placeholder="Catatan singkat (opsional)">
             </div>
             <div class="col-md-2 d-grid">
                 <button class="btn btn-outline-warning">Tambah</button>
@@ -97,20 +98,20 @@
 
         <ul class="list-group">
             @forelse($entry->outgoingRelations as $rel)
-                <li class="list-group-item wiki-card d-flex justify-content-between align-items-center">
+                <li class="list-group-item sb-card d-flex justify-content-between align-items-center">
                     <div>
                         <span class="text-warning">{{ $rel->relation_type }}</span> →
-                        <strong>{{ $rel->target->title }}</strong>
+                        <strong>{{ $rel->target->title ?? '-' }}</strong>
                         @if($rel->notes)<small class="text-secondary">({{ $rel->notes }})</small>@endif
                     </div>
-                    <form method="POST" action="{{ route('admin.relations.destroy', $rel) }}">
+                    <form method="POST" action="{{ route('admin.relations.destroy', $rel) }}" onsubmit="return confirm('Hapus relasi ini?')">
                         @csrf
                         @method('DELETE')
                         <button class="btn btn-sm btn-outline-danger">Hapus</button>
                     </form>
                 </li>
             @empty
-                <li class="list-group-item wiki-card text-secondary">Belum ada relasi keluar.</li>
+                <li class="list-group-item sb-card text-secondary">Belum ada relasi keluar.</li>
             @endforelse
         </ul>
     </div>

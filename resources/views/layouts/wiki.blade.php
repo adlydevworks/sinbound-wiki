@@ -7,27 +7,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        .pagination .page-link {
-    background-color: var(--sb-surface);
-    border-color: var(--sb-border);
-    color: #cbd5e1;
-}
-.pagination .page-link:hover {
-    background-color: #1e242e;
-    border-color: #3a4658;
-    color: #fff;
-}
-.pagination .page-item.active .page-link {
-    background-color: #f8f9fa;
-    border-color: #f8f9fa;
-    color: #0c0e11;
-    font-weight: 600;
-}
-.pagination .page-item.disabled .page-link {
-    background-color: #0f1217;
-    border-color: #1c222b;
-    color: #64748b;
-}
         :root {
             --sb-bg: #0c0e11;
             --sb-surface: #14181f;
@@ -42,6 +21,28 @@
             height: 2px; background: #fff;
         }
         .sb-card { background: var(--sb-surface); border: 1px solid var(--sb-border); }
+
+        .pagination .page-link {
+            background-color: var(--sb-surface);
+            border-color: var(--sb-border);
+            color: #cbd5e1;
+        }
+        .pagination .page-link:hover {
+            background-color: #1e242e;
+            border-color: #3a4658;
+            color: #fff;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #f8f9fa;
+            border-color: #f8f9fa;
+            color: #0c0e11;
+            font-weight: 600;
+        }
+        .pagination .page-item.disabled .page-link {
+            background-color: #0f1217;
+            border-color: #1c222b;
+            color: #64748b;
+        }
 
         /* Cegah SVG pagination / ikon melar raksasa */
         svg { max-width: 100%; height: auto; }
@@ -94,6 +95,24 @@
             <button class="btn btn-link text-light p-0" data-bs-toggle="collapse" data-bs-target="#navSearch" aria-label="Search">
                 <i class="bi bi-search fs-5"></i>
             </button>
+
+            {{-- Taruh di sini: Auth opsional (pengunjung tetap bebas baca wiki) --}}
+            <div class="d-flex align-items-center gap-2 ms-lg-3">
+                @guest
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-light">Login</a>
+                    @if(Route::has('register'))
+                        <a href="{{ route('register') }}" class="btn btn-sm btn-outline-secondary">Register</a>
+                    @endif
+                @else
+                    @if(auth()->user()->is_admin)
+                        <a href="{{ route('admin.entries.index') }}" class="btn btn-sm btn-warning text-dark fw-semibold">Admin</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button class="btn btn-sm btn-outline-secondary">Logout</button>
+                    </form>
+                @endguest
+            </div>
         </div>
     </div>
 </nav>

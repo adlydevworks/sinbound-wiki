@@ -7,7 +7,7 @@
     <a href="{{ route('admin.entries.create') }}" class="btn btn-danger btn-sm">+ Tambah Entri</a>
 </div>
 
-<div class="card wiki-card">
+<div class="card sb-card">
     <div class="table-responsive">
         <table class="table table-dark table-hover align-middle mb-0">
             <thead>
@@ -45,5 +45,5 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $entries->links() }}</div>
+<div class="mt-3">{{ $entries->links('pagination::bootstrap-5') }}</div>
 @endsection

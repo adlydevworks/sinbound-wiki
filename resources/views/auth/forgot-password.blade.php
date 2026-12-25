@@ -1,25 +1,43 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+@extends('layouts.wiki')
+@section('title', 'Lupa Password — SINBOUND WIKI')
+
+@section('content')
+<div class="row justify-content-center py-4">
+    <div class="col-md-5">
+        <div class="card sb-card p-4">
+            <h1 class="h5 fw-bold mb-1">Lupa Password</h1>
+            <p class="text-secondary small mb-4">
+                Masukkan email akun lo. Kalau terdaftar, link reset password bakal dikirim ke sana.
+            </p>
+
+            @if (session('status'))
+                <div class="alert alert-success small">{{ session('status') }}</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger small">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('password.email') }}">
+                @csrf
+
+                <div class="mb-3">
+                    <label for="email" class="form-label small">Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" class="form-control" required autofocus>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold">Kirim Link Reset</button>
+                    <a href="{{ route('login') }}" class="btn btn-outline-secondary btn-sm">Kembali ke Login</a>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</div>
+@endsection
