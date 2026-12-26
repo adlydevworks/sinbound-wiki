@@ -3,19 +3,23 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
+        User::updateOrCreate(
+            ['email' => 'owner@sinbound.wiki'], // ganti ke email owner lo
+            [
+                'name' => 'Adly Raditya Hamdani',
+                'password' => Hash::make('sigma123'),
+                'is_admin' => true,
+            ]
+        );
+    }
+}
      // 1. Akun Admin
         User::updateOrCreate(
             ['email' => 'admin@sinbound.test'],
@@ -36,5 +40,5 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-}
-}
+
+

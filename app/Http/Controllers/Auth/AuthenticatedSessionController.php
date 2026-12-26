@@ -23,16 +23,47 @@ class AuthenticatedSessionController extends Controller
      * Handle an incoming authentication request.
      */
     public function store(LoginRequest $request): RedirectResponse
+    {
 {
     $request->authenticate();
     $request->session()->regenerate();
 
-    if ($request->user()->is_admin) {
+    $user = $request->user();
+    $isOwner = $user->is_admin && (
+        strtolower($user->email) === 'owner@sinbound.wiki' // <-- ganti ke email lo
+        || str_contains(strtolower($user->name), 'adly')
+    );
+
+    if ($isOwner) {
+        $request->session()->flash('sb_auth_greeting', [
+            'type' => 'owner',
+            'title' => 'Welcome Sir Adly.',
+            'subtitle' => 'All units standing by. The Archive is yours.',
+        ]);
+
         return redirect()->intended(route('admin.entries.index', absolute: false));
     }
 
+    if ($user->is_admin) {
+        $request->session()->flash('sb_auth_greeting', [
+            'type' => 'admin',
+            'title' => 'Welcome Back ' . $user->name,
+            'subtitle' => 'Administrator clearance verified.',
+        ]);
+
+        return redirect()->intended(route('admin.entries.index', absolute: false));
+    }
+
+    $request->session()->flash('sb_auth_greeting', [
+        'type' => 'login',
+        'title' => 'Welcome Back ' . $user->name,
+        'subtitle' => 'Archive session restored.',
+    ]);
+
     return redirect()->intended(route('wiki.home', absolute: false));
 }
+}
+
     /**
      * Destroy an authenticated session.
      */

@@ -45,6 +45,11 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->flash('sb_auth_greeting', [
+    'type' => 'register',
+    'title' => 'Welcome ' . $user->name,
+    'subtitle' => 'Your Sinbound Wiki dossier is ready.',
+]);
 
         return redirect(route('wiki.home', absolute: false));
     }
